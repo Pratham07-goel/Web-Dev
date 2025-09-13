@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Memories!!</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      perspective: 1000px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #fff;
+      text-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff, 0 0 60px #ff00ff;
+      animation: glow 2s infinite alternate;
+      position: absolute;
+      top: 20px;
+      text-align: center;
+      width: 100%;
+      z-index: 20;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 20px #ff00ff; }
+      to { text-shadow: 0 0 40px #00ffff; }
+    }
+
+    /* Balloons */
+    .balloon {
+      position: absolute;
+      bottom: -150px;
+      width: 60px;
+      height: 80px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: float 10s linear infinite;
+      z-index: 5;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Confetti */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Button */
+    button {
+      margin-top: 20px;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 30px;
+      background: #ff6f61;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+      z-index: 30; /* always on top */
+      position: relative;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+    }
+
+    /* Cube Slideshow */
+    .cube {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      transform-style: preserve-3d;
+      animation: rotate 25s infinite linear;
+      margin-top: 100px;
+      animation-play-state: paused; /* paused by default */
+      z-index: 10;
+    }
+
+    .cube.rotate {
+      animation-play-state: running; /* play after surprise */
+    }
+
+    .cube div {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border: 5px solid #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .cube div img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .front  { transform: rotateY(0deg) translateZ(160px); }
+    .back   { transform: rotateY(180deg) translateZ(160px); }
+    .right  { transform: rotateY(90deg) translateZ(160px); }
+    .left   { transform: rotateY(-90deg) translateZ(160px); }
+    .top    { transform: rotateX(90deg) translateZ(160px); }
+    .bottom { transform: rotateX(-90deg) translateZ(160px); }
+
+    @keyframes rotate {
+      from { transform: rotateX(0) rotateY(0); }
+      to   { transform: rotateX(360deg) rotateY(360deg); }
+    }
+
+    /* Fullscreen Thank You */
+    #thankyou {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      font-size: 5rem;
+      font-weight: bold;
+      text-shadow: 0 0 30px #ff00ff, 0 0 60px #00ffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15; /* behind button but above background */
+      opacity: 0;  /* hidden initially */
+      pointer-events: none; /* doesn’t block button clicks */
+    }
+
+    /* Fade In */
+    .show-thankyou {
+      animation: fadeIn 2s forwards;
+    }
+
+    /* Fade Out */
+    .hide-thankyou {
+      animation: fadeOut 2s forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎉 Memories!</h1>
+
+  <!-- 3D Cube Slideshow -->
+  <div class="cube">
+    <div class="front"><img src="Pic1.jpg" alt=""></div>
+    <div class="back"><img src="Pic2.jpg" alt=""></div>
+    <div class="right"><img src="Pic3.jpg" alt=""></div>
+    <div class="left"><img src="Pic4.jpg" alt=""></div>
+    <div class="top"><img src="Pic5.jpg" alt=""></div>
+    <div class="bottom"><img src="Pic6.jpg" alt=""></div>
+  </div>
+
+  <!-- Button for Surprise -->
+  <button onclick="launchSurprise()">Click for Surprise 🎁</button>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Music -->
+  <audio id="chillVibes" src="Luke-Bergs-Waesto-Follow-The-Sun(chosic.com).mp3"></audio>
+
+  <!-- Fullscreen Thank You -->
+  <div id="thankyou">💖 Thank You! 💖</div>
+
+  <script>
+    // Balloon generator
+    function createBalloon() {
+      const balloon = document.createElement('div');
+      balloon.classList.add('balloon');
+      balloon.style.left = Math.random() * 100 + 'vw';
+      balloon.style.background = `radial-gradient(circle, 
+        hsl(${Math.random()*360}, 100%, 70%), 
+        hsl(${Math.random()*360}, 100%, 50%))`;
+      balloon.style.animationDuration = (6 + Math.random() * 4) + 's';
+      document.body.appendChild(balloon);
+      setTimeout(() => balloon.remove(), 10000);
+    }
+    setInterval(createBalloon, 1000);
+
+    // Confetti
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confetti = [];
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function Confetto() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height - canvas.height;
+      this.size = Math.random() * 8 + 5;
+      this.color = `hsl(${Math.random()*360}, 100%, 50%)`;
+      this.speed = Math.random() * 3 + 2;
+    }
+
+    function drawConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confetti.forEach((c, i) => {
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.size, c.size);
+        c.y += c.speed;
+        if (c.y > canvas.height) confetti[i] = new Confetto();
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+
+    // Surprise launcher
+    function launchSurprise() {
+      confetti = new Array(300).fill().map(() => new Confetto());
+      drawConfetti();
+
+      // Play song
+      const song = document.getElementById('chillVibes');
+      song.play();
+
+      // Start cube rotation 🎁
+      document.querySelector('.cube').classList.add('rotate');
+    }
+
+    // Resize canvas on window resize
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Show fullscreen thank you after 10 seconds, then fade out
+    setTimeout(() => {
+      const thankYou = document.getElementById('thankyou');
+      thankYou.classList.add('show-thankyou');
+
+      // After 5 seconds, fade it out
+      setTimeout(() => {
+        thankYou.classList.remove('show-thankyou');
+        thankYou.classList.add('hide-thankyou');
+      }, 5000);
+
+    }, 10000);
+  </script>
+</body>
+</html>
